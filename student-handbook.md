@@ -69,13 +69,13 @@ If you don't have Telegram yet, download it from the App Store / Play Store.
 1. Open **web.telegram.org** in your laptop browser
 2. It will show a QR code — scan it with your phone's Telegram app (Settings > Devices > Link Desktop Device)
 3. Now you have Telegram open on your laptop — find the BotFather and userinfobot chats
-4. Copy-paste the bot token and user ID directly into your `.env` file
+4. Copy-paste the bot token and user ID directly into your `.env` file (you will find a .env.example file here - you can make the changes there and rename it to .env (Why are we doing this ? Can you guess ? ))
 
 Alternative: email them to yourself, or use any notes app that syncs between phone and laptop.
 
 ### Step 2: Wire the Bot (8 min)
 
-Save your bot token and user ID in the `.env` file:
+Save your bot token and user ID in the `.env` file (you will find .env.example in this folder - you can make the changes there and then rename it to .env):
 
 ```
 TELEGRAM_BOT_TOKEN=<paste your bot token here>
@@ -171,26 +171,29 @@ If not, follow these steps now:
 
 **3. Connect Gmail + Google Calendar:**
 
-Go to the All Toolkits tab. 
+Go to the All Toolkits tab.
 
 - Integrations → Search "Gmail" → Connect → Authorize with your test Google account
 - Search "Google Calendar" → Connect → Authorize (same account)
 
   It willl add these integrations to the default project that composio already created.
 
-**4. Add MCP servers to Claude Code** (run in your terminal):
+**4. Run the setup script** (from your terminal, in the project directory):
 
 ```bash
-claude mcp add -s user composio-gmail -- npx composio-core mcp -a GMAIL -k YOUR_API_KEY
+python setup_composio.py
 ```
 
-```bash
-claude mcp add -s user composio-gcal -- npx composio-core mcp -a GOOGLECALENDAR -k YOUR_API_KEY
-```
+The script will:
+- Install `composio-core` if needed
+- Ask for your API key (or read it from the `COMPOSIO_API_KEY` env var)
+- Let you pick which apps to connect (Gmail, Google Calendar, etc.)
+- Open a browser for OAuth login if an app isn't connected yet
+- Create a single ToolRouter MCP session and run the `claude mcp add` command for you
 
-**5. Restart Claude Code** (exit and reopen) so it picks up the new MCP servers.
+**5. Restart Claude Code** (exit and reopen) so it picks up the new MCP server.
 
-> **What just happened:** You told Claude Code where to find two MCP servers — one for Gmail, one for Calendar. Each time Claude needs your emails, it calls Composio through MCP, Composio calls Gmail's API, and the data flows back. You never touch an API key or OAuth flow again.
+> **What just happened:** The script created a single Composio ToolRouter — one MCP connection that gives Claude access to all your selected apps (Gmail, Calendar, etc.). Each time Claude needs your emails, it calls Composio through this MCP server, Composio calls the right API, and the data flows back. One connection, multiple apps, no manual API wiring.
 
 ### Step 2: Verify Gmail MCP (2 min)
 
